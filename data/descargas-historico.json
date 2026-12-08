@@ -231,6 +231,15 @@
       "paises": [
         "US"
       ]
+    },
+    "DAILY:2026-12-06": {
+      "apps": {
+        "WhiteRiggs.Curiosity": 2
+      },
+      "paises": [
+        "ES",
+        "MX"
+      ]
     }
   }
 }
