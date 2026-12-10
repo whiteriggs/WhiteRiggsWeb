@@ -244,6 +244,14 @@
     "DAILY:2026-12-07": {
       "apps": {},
       "paises": []
+    },
+    "DAILY:2026-12-08": {
+      "apps": {
+        "WhiteRiggs.Curiosity": 1
+      },
+      "paises": [
+        "ES"
+      ]
     }
   }
 }
