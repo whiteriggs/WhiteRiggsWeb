@@ -105,6 +105,55 @@ class TotalTests(unittest.TestCase):
             self.acumular(cache, datetime.date(2026, 1, 2), lambda *_: None)
         self.assertEqual(json.dumps(cache), original)
 
+    def test_publica_prefijo_sin_saltar_huecos_y_recupera_sin_duplicar(self):
+        cache = archivo()
+        with contextlib.redirect_stderr(io.StringIO()):
+            datos, nuevo = self.acumular(
+                cache, datetime.date(2026, 1, 5),
+                lambda fecha, _: [fila(2)] if fecha < "2026-01-03" else
+                None if fecha == "2026-01-03" else self.fail("No debe saltar el hueco"),
+            )
+        self.assertEqual(datos["hasta"], "2026-01-02")
+        self.assertEqual(datos["apps"], {BUNDLE: 4})
+        self.assertNotIn("DAILY:2026-01-03", nuevo["informes"])
+        self.assertEqual(cache, archivo())
+        completo, _ = self.acumular(
+            nuevo, datetime.date(2026, 1, 5),
+            lambda fecha, _: [] if fecha == "2026-01-03" else [fila(3)],
+        )
+        self.assertEqual(completo["hasta"], "2026-01-04")
+        self.assertEqual(completo["apps"], {BUNDLE: 7})
+
+    def test_main_no_retrocede_ni_reescribe_la_fecha_si_no_avanza(self):
+        with tempfile.TemporaryDirectory() as carpeta:
+            destino = pathlib.Path(carpeta) / "descargas.json"
+            historico = destino.with_name("descargas-historico.json")
+            publicado = {
+                "actualizado": "2026-01-02", "periodo": "total",
+                "desde": "2026-01-01", "hasta": "2026-01-02",
+                "paises": 1, "apps": {BUNDLE: 2},
+            }
+            destino.write_text(json.dumps(publicado))
+            def informes(fecha, frecuencia):
+                return {"2026-01-01": [], "2026-01-02": [fila(2)]}.get(fecha)
+
+            with patch.object(descargas, "apps", return_value=CATALOGO), \
+                 patch.object(descargas, "informe", side_effect=informes), \
+                 patch("sys.argv", ["descargas.py", "total", "--json", str(destino)]), \
+                 contextlib.redirect_stderr(io.StringIO()):
+                descargas.main()
+            self.assertEqual(json.loads(destino.read_text()), publicado)
+            old_json, old_cache = destino.read_bytes(), historico.read_bytes()
+            # Simula una recomputación con histórico insuficiente.
+            with patch.object(descargas, "apps", return_value=CATALOGO), \
+                 patch.object(descargas, "acumular_total", return_value=(
+                     {**publicado, "hasta": "2026-01-01"}, archivo(),
+                 )), patch("sys.argv", ["descargas.py", "total", "--json", str(destino)]):
+                with self.assertRaisesRegex(RuntimeError, "retrocedería"):
+                    descargas.main()
+            self.assertEqual(destino.read_bytes(), old_json)
+            self.assertEqual(historico.read_bytes(), old_cache)
+
     def test_cuenta_descargas_y_redescargas_no_actualizaciones_ni_compras(self):
         filas = [fila(2, tipo) for tipo in ("1", "1F", "1T", "F1", "1E", "1EP", "1EU", "3", "3F")]
         filas += [fila(99, tipo, pais="US") for tipo in ("7", "7F", "F7", "IA1")]

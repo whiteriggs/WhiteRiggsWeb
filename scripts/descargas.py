@@ -20,8 +20,9 @@ de la cuenta quedan fuera para no atribuirles un falso total desde 2026.
 Al incorporar otra app, verificar que su lanzamiento no precede a INICIO_TOTAL.
 
 Los mensuales tardan cinco dias en publicarse. Hasta entonces se usan diarios;
-el mensual los sustituye, nunca se suma a ellos. Un fallo de API o un periodo
-no recuperable aborta sin publicar un total parcial. Las descargas incluyen
+el mensual los sustituye, nunca se suma a ellos. Si falta un diario, el total
+llega solo hasta el último día consecutivo confirmado, sin rellenar huecos.
+Los fallos de API no se cuentan como cero. Las descargas incluyen
 redescargas, como antes, pero no actualizaciones ni compras dentro de la app.
 
 Pruebas: python3 -m unittest discover -s tests -p 'test_descargas.py'
@@ -163,8 +164,9 @@ def acumular_total(catalogo, historico, hoy):
             informes[clave] = {"apps": dict(unidades), "paises": sorted(paises)}
         return clave
 
+    pendiente = None
     mes = INICIO_TOTAL
-    while mes < hoy:
+    while mes < hoy and pendiente is None:
         siguiente = (mes.replace(day=28) + datetime.timedelta(days=4)).replace(day=1)
         mensual = f"MONTHLY:{mes:%Y-%m}"
         if mensual in informes or hoy >= siguiente + datetime.timedelta(days=5):
@@ -180,10 +182,16 @@ def acumular_total(catalogo, historico, hoy):
         while dia < min(siguiente, hoy):
             clave = cargar(dia.isoformat(), "DAILY")
             if clave is None:
-                raise RuntimeError(f"informe diario pendiente: {dia}; se conserva el total anterior")
+                pendiente = dia
+                break
             seleccionados.append(clave)
             dia += datetime.timedelta(days=1)
         mes = siguiente
+
+    if pendiente is not None and not seleccionados:
+        raise RuntimeError(f"informe diario pendiente: {pendiente}; no hay cobertura consecutiva")
+    if pendiente is not None:
+        print(f"informe diario pendiente: {pendiente}; acumulado hasta el día anterior", file=sys.stderr)
 
     unidades = collections.Counter()
     paises = set()
@@ -194,7 +202,7 @@ def acumular_total(catalogo, historico, hoy):
         "actualizado": hoy.isoformat(),
         "periodo": "total",
         "desde": INICIO_TOTAL.isoformat(),
-        "hasta": (hoy - datetime.timedelta(days=1)).isoformat(),
+        "hasta": ((pendiente or hoy) - datetime.timedelta(days=1)).isoformat(),
         "paises": len(paises),
         "apps": dict(sorted(unidades.items())),
     }, cache
@@ -257,6 +265,17 @@ def main():
         datos, historico = acumular_total(catalogo, historico, hoy)
         if not datos["apps"]:
             sys.exit("sin datos: no se reescribe el json")
+        anterior = json.loads(destino.read_text(encoding="utf-8")) if destino.exists() else {}
+        if anterior.get("periodo") == "total" and anterior.get("desde") == datos["desde"]:
+            cobertura_anterior = anterior.get("hasta")
+            if cobertura_anterior and datos["hasta"] < cobertura_anterior:
+                raise RuntimeError(
+                    f"la cobertura retrocedería a {datos['hasta']}; se conserva el total anterior"
+                )
+            if {k: v for k, v in datos.items() if k != "actualizado"} == {
+                k: v for k, v in anterior.items() if k != "actualizado"
+            } and "actualizado" in anterior:
+                datos["actualizado"] = anterior["actualizado"]
         for ruta, contenido in ((ruta_historico, historico), (destino, datos)):
             ruta.write_text(
                 json.dumps(contenido, indent=2, ensure_ascii=False) + "\n",
