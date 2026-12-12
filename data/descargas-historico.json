@@ -252,6 +252,26 @@
       "paises": [
         "ES"
       ]
+    },
+    "DAILY:2026-12-09": {
+      "apps": {
+        "WhiteRiggs.Curiosity": 4
+      },
+      "paises": [
+        "AR",
+        "ES",
+        "MX",
+        "US"
+      ]
+    },
+    "DAILY:2026-12-10": {
+      "apps": {
+        "WhiteRiggs.Curiosity": 3
+      },
+      "paises": [
+        "ES",
+        "MX"
+      ]
     }
   }
 }
