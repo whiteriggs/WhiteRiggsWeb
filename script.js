@@ -82,10 +82,18 @@ function initDescargas() {
     if (!datos) return;
     const textos = datos.periodo === 'total' ? rotuloTotal : rotulo;
     const texto = textos[lang] || textos.en;
+    const es = lang === 'es';
+    const fecha = datos.periodo === 'total' && /^\d{4}-\d{2}-\d{2}$/.test(datos.hasta)
+      ? new Date(datos.hasta + 'T00:00:00Z') : null;
+    const corte = fecha && Number.isFinite(fecha.getTime())
+      ? (es ? ' · hasta el ' : ' · through ') + fecha.toLocaleDateString(es ? 'es-ES' : 'en-US', {
+          day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC'
+        })
+      : '';
     marcas.forEach(el => {
       const total = datos.apps[el.getAttribute('data-descargas')];
       if (!total) return;
-      el.textContent = texto(total);
+      el.textContent = texto(total) + corte;
       el.hidden = false;
     });
   }
