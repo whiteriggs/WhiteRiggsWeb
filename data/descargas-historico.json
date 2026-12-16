@@ -290,6 +290,14 @@
         "FR",
         "MX"
       ]
+    },
+    "DAILY:2026-12-14": {
+      "apps": {
+        "WhiteRiggs.Curiosity": 1
+      },
+      "paises": [
+        "ES"
+      ]
     }
   }
 }
