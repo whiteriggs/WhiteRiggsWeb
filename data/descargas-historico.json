@@ -322,6 +322,18 @@
     "DAILY:2026-12-19": {
       "apps": {},
       "paises": []
+    },
+    "DAILY:2026-12-20": {
+      "apps": {},
+      "paises": []
+    },
+    "DAILY:2026-12-21": {
+      "apps": {
+        "WhiteRiggs.Curiosity": 1
+      },
+      "paises": [
+        "MX"
+      ]
     }
   }
 }
