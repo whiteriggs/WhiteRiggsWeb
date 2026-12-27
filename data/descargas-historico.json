@@ -351,6 +351,23 @@
     "DAILY:2026-12-24": {
       "apps": {},
       "paises": []
+    },
+    "DAILY:2026-12-25": {
+      "apps": {
+        "WhiteRiggs.Curiosity": 2
+      },
+      "paises": [
+        "ES",
+        "MX"
+      ]
+    },
+    "DAILY:2026-12-26": {
+      "apps": {
+        "WhiteRiggs.Curiosity": 1
+      },
+      "paises": [
+        "DE"
+      ]
     }
   }
 }
