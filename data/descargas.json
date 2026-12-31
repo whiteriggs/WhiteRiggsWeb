@@ -1,13 +1,13 @@
 {
-  "actualizado": "2026-12-30",
+  "actualizado": "2026-12-31",
   "periodo": "total",
   "desde": "2026-01-01",
-  "hasta": "2026-12-29",
+  "hasta": "2026-12-30",
   "paises": 40,
   "apps": {
     "WhiteRiggs.CarreraDeDragones": 16,
-    "WhiteRiggs.Curiosity": 705,
-    "WhiteRiggs.FutLine": 38,
+    "WhiteRiggs.Curiosity": 707,
+    "WhiteRiggs.FutLine": 42,
     "com.whiteriggs.GetMeOut": 32,
     "com.whiteriggs.escalofrio": 25
   }

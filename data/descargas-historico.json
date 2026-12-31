@@ -396,6 +396,17 @@
         "BR",
         "CN"
       ]
+    },
+    "DAILY:2026-12-30": {
+      "apps": {
+        "WhiteRiggs.FutLine": 4,
+        "WhiteRiggs.Curiosity": 2
+      },
+      "paises": [
+        "BR",
+        "MX",
+        "US"
+      ]
     }
   }
 }
