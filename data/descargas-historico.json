@@ -407,6 +407,17 @@
         "MX",
         "US"
       ]
+    },
+    "DAILY:2026-12-31": {
+      "apps": {
+        "WhiteRiggs.FutLine": 4,
+        "WhiteRiggs.Curiosity": 1
+      },
+      "paises": [
+        "BR",
+        "ES",
+        "US"
+      ]
     }
   }
 }
